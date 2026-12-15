@@ -215,11 +215,11 @@ inline void inputHubunganBaru(Graph &g) {
         return;
     }
 
-    std::cout << "Konteks pertemuan (mis. kuliah bersama di Ruang 2.1): ";
+    std::cout << "Keterangan interaksi (mis. kuliah bersama di Ruang 201): ";
     if (!std::getline(std::cin, konteks)) return;
     konteks = trim(konteks);
     if (konteks.empty()) {
-        std::cout << "Konteks pertemuan tidak boleh kosong.\n";
+        std::cout << "Keterangan interaksi tidak boleh kosong.\n";
         return;
     }
 
@@ -228,5 +228,6 @@ inline void inputHubunganBaru(Graph &g) {
         return;
     }
     std::cout << "Berhasil: " << g.daftar[a].nama << " <-> "
-              << g.daftar[b].nama << ", konteks: " << konteks << "\n";
+              << g.daftar[b].nama
+              << ", keterangan interaksi: " << konteks << "\n";
 }

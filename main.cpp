@@ -102,7 +102,7 @@ void lacakKontakBFS(const Graph &g, int kasusIndeks) {
              << " (ID: " << g.daftar[idx].id << ") ["
              << namaKategori(g.daftar[idx].kategori) << "] melalui "
              << g.daftar[parent[idx]].nama
-             << " (ID: " << g.daftar[parent[idx]].id << "), konteks: "
+             << " (ID: " << g.daftar[parent[idx]].id << "), keterangan interaksi: "
              << h.konteks << "\n";
     }
 
@@ -245,7 +245,7 @@ void tampilGraf(const Graph &g) {
                 int k = h.tetangga;
                 if (k < 0 || k >= (int)g.daftar.size()) continue;
                 cout << "  -> " << g.daftar[k].nama
-                     << " (ID: " << g.daftar[k].id << "), konteks: "
+                     << " (ID: " << g.daftar[k].id << "), keterangan interaksi: "
                      << h.konteks << "\n";
             }
         }
@@ -362,43 +362,6 @@ void tambahIndividuDanHubungan(Graph &g) {
     }
 }
 
-
-// Data contoh sesuai ilustrasi dokumen: A-B, A-C, B-D, B-E, C-F.
-// Dari A sebagai kasus indeks, jarak 1 adalah B dan C, sedangkan
-// jarak 2 adalah D, E, dan F. Seluruh data ini simulasi untuk demo.
-void muatDataContoh(Graph &g) {
-    if (!g.daftar.empty()) {
-        cout << "Data contoh hanya dapat dimuat saat data masih kosong, "
-             << "agar tidak tercampur dengan data yang sudah diinput.\n";
-        return;
-    }
-
-    tambahIndividu(g, "A", "Individu A", mahasiswa);
-    tambahIndividu(g, "B", "Individu B", mahasiswa);
-    tambahIndividu(g, "C", "Individu C", dosen);
-    tambahIndividu(g, "D", "Individu D", mahasiswa);
-    tambahIndividu(g, "E", "Individu E", tenagaKependidikan);
-    tambahIndividu(g, "F", "Individu F", mahasiswa);
-
-    int a = cariIndex(g, "A");
-    int b = cariIndex(g, "B");
-    int c = cariIndex(g, "C");
-    int d = cariIndex(g, "D");
-    int e = cariIndex(g, "E");
-    int f = cariIndex(g, "F");
-
-    tambahHubungan(g, a, b, "kuliah bersama di Ruang 2.1");
-    tambahHubungan(g, a, c, "kuliah bersama di Ruang 2.1");
-    tambahHubungan(g, b, d, "belajar bersama di perpustakaan");
-    tambahHubungan(g, b, e, "praktikum di laboratorium komputer");
-    tambahHubungan(g, c, f, "bimbingan di ruang dosen");
-
-    cout << "Data contoh A sampai F berhasil dimuat "
-         << "(A-B, A-C, B-D, B-E, C-F).\n";
-    cout << "Untuk demo, pilih menu 3 lalu masukkan ID kasus indeks A.\n";
-}
-
-
 // ==========================================
 // MAIN PROGRAM
 // ==========================================
@@ -408,8 +371,7 @@ int main() {
     string pilihan;
 
     cout << "=== SISTEM PELACAKAN KONTAK TBC DI LINGKUNGAN KAMPUS ===\n";
-    cout << "Simulasi Graph dan BFS untuk pembelajaran; bukan alat "
-         << "diagnosis atau pengganti investigasi kontak tenaga kesehatan.\n";
+    cout << "Simulasi Graph dan BFS untuk pelacakan kontak penyakit";
 
     while (true) {
         cout << "\n=== MENU UTAMA ===\n";
@@ -417,7 +379,6 @@ int main() {
         cout << "2. Tampilkan data dan analisis kontak\n";
         cout << "3. Lacak kontak dari kasus indeks dengan BFS\n";
         cout << "4. Cari jalur tersedikit sisi antara dua individu\n";
-        cout << "5. Muat data contoh A sampai F untuk demo\n";
         cout << "0. Keluar\n";
         cout << "Pilihan: ";
         if (!getline(cin, pilihan)) break;
@@ -431,8 +392,6 @@ int main() {
             menuLacakKontak(g);
         } else if (pilihan == "4") {
             cariJalurTerpendek(g);
-        } else if (pilihan == "5") {
-            muatDataContoh(g);
         } else if (pilihan == "0") {
             break;
         } else {
