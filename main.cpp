@@ -57,9 +57,9 @@ void lacakKontakBFS(const Graph &g, int pasienPositif) {
                 if (!ditemukan) {
                     cout << "\nLevel " << l;
 
-                    if (l == 1) cout << " - Kontak erat";
-                    else if (l == 2) cout << " - Kontak tidak langsung";
-                    else cout << " - Kontak lebih jauh";
+                    if (l == 1) cout << " - Kontak erat (risiko tinggi)";
+                    else if (l == 2) cout << " - Kontak tidak langsung (risiko sedang)";
+                    else cout << " - Kontak lebih jauh (risiko rendah)";
 
                     cout << '\n';
                     ditemukan = true;
@@ -93,6 +93,11 @@ void menuLacakKontak(const Graph &g) {
 
     if (index == -1) {
         cout << "ID " << id << " belum terdaftar.\n";
+        return;
+    }
+
+    if (g.daftar[index].status != positif) {
+        cout << "Orang yang dipilih bukan pasien positif.\n";
         return;
     }
 
@@ -230,10 +235,9 @@ void tampilGraf(const Graph &g) {
     cout << "\n=== DATA DAN ANALISIS KONTAK ===\n";
     cout << "\n=== DATA GRAF (ADJACENCY LIST) ===\n";
 
-    // Menampilkan data orang, status, dan hubungan kontak
-    for (int i = 0; i < g.daftar.size(); i++) {
-        cout << "\n" << g.daftar[i].id
-             << " - " << g.daftar[i].nama;
+    // Menampilkan adjacency list, status, dan jumlah hubungan
+    for (int i = 0; i < (int)g.daftar.size(); i++) {
+        cout << g.daftar[i].nama;
 
         if (g.daftar[i].status == positif)
             cout << " [POSITIF]";
@@ -242,22 +246,13 @@ void tampilGraf(const Graph &g) {
         else
             cout << " [SEHAT]";
 
-        cout << "\nKontak: ";
-
-        if (g.daftar[i].kontak.empty()) {
-            cout << "Belum ada kontak";
-        } else {
-            for (int j = 0; j < g.daftar[i].kontak.size(); j++) {
-                int k = g.daftar[i].kontak[j];
-
-                if (k >= 0 && k < g.daftar.size()) {
-                    cout << g.daftar[k].nama;
-
-                    if (j < g.daftar[i].kontak.size() - 1)
-                        cout << ", ";
-                }
-            }
+        for (int k : g.daftar[i].kontak) {
+            if (k >= 0 && k < (int)g.daftar.size())
+                cout << " -> " << g.daftar[k].nama;
         }
+
+        if (g.daftar[i].kontak.empty())
+            cout << " -> Belum ada kontak";
 
         cout << "\nJumlah kontak: "
              << g.daftar[i].kontak.size() << "\n";
