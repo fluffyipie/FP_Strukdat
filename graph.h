@@ -1,129 +1,232 @@
+#pragma once
+
+#include <cctype>
 #include <iostream>
 #include <string>
 #include <vector>
-using namespace std;
 
-enum Status {sehat = 1, suspek = 2, positif = 3};
+// Vertex = individu, edge = hubungan paparan, yaitu kedua individu
+// pernah berada dalam konteks pertemuan yang sama di lingkungan kampus.
+// Atribut edge disederhanakan menjadi satu konteks pertemuan berupa teks
+// bebas (misalnya "kuliah bersama di Ruang 2.1"), tanpa tanggal dan
+// durasi, agar fokus program tetap pada Graph dan BFS.
+// Program tidak menyimpan status kesehatan/diagnosis siapa pun.
 
-struct orang {
-    string id;
-    string nama;
-    Status status;
-    vector<int> kontak; //adjacency list
+enum Kategori { mahasiswa = 1, dosen = 2, tenagaKependidikan = 3 };
+
+// Satu edge pada Adjacency List.
+struct HubunganPaparan {
+    int tetangga;          // indeks individu di ujung lain edge
+    std::string konteks;   // konteks pertemuan, teks bebas
+};
+
+struct Individu {
+    std::string id;
+    std::string nama;
+    Kategori kategori;
+    std::vector<HubunganPaparan> hubungan;  // Adjacency List
 };
 
 struct Graph {
-    vector<orang> daftar;
+    std::vector<Individu> daftar;
 };
 
-int cariIndex(const Graph &g, const string &id) {
+// Circular Queue manual berbasis array (vector sebagai array dinamis).
+// Prinsipnya FIFO: yang pertama masuk, pertama keluar.
+// - front menunjuk elemen terdepan, rear menunjuk posisi kosong berikutnya.
+// - Keduanya bergerak melingkar dengan modulo kapasitas, sehingga ruang
+//   yang sudah kosong setelah dequeue dapat dipakai lagi tanpa menggeser
+//   elemen lain.
+// - Queue kosong bila jumlah == 0 dan penuh bila jumlah == kapasitas.
+// Kapasitas sebesar jumlah vertex sudah cukup untuk BFS di program ini,
+// karena setiap vertex ditandai visited sebelum enqueue sehingga tiap
+// vertex hanya masuk Queue paling banyak satu kali.
+struct CircularQueue {
+    std::vector<int> data;
+    int front;
+    int rear;
+    int jumlah;
+    int kapasitas;
+
+    explicit CircularQueue(int kapasitasQueue = 1)
+        : front(0), rear(0), jumlah(0),
+          kapasitas(kapasitasQueue > 0 ? kapasitasQueue : 1) {
+        data.assign(kapasitas, -1);
+    }
+
+    bool kosong() const { return jumlah == 0; }
+    bool penuh() const { return jumlah == kapasitas; }
+
+    bool enqueue(int nilai) {
+        if (penuh()) return false;
+        data[rear] = nilai;
+        rear = (rear + 1) % kapasitas;
+        jumlah++;
+        return true;
+    }
+
+    // Mengeluarkan elemen terdepan. Pemanggil memastikan Queue tidak kosong;
+    // nilai -1 dikembalikan bila Queue kosong.
+    int dequeue() {
+        if (kosong()) return -1;
+        int nilai = data[front];
+        front = (front + 1) % kapasitas;
+        jumlah--;
+        return nilai;
+    }
+};
+
+inline std::string trim(const std::string &teks) {
+    size_t awal = 0;
+    while (awal < teks.size() && std::isspace((unsigned char)teks[awal])) awal++;
+    size_t akhir = teks.size();
+    while (akhir > awal && std::isspace((unsigned char)teks[akhir - 1])) akhir--;
+    return teks.substr(awal, akhir - awal);
+}
+
+inline std::string namaKategori(Kategori kategori) {
+    if (kategori == dosen) return "Dosen";
+    if (kategori == tenagaKependidikan) return "Tenaga Kependidikan";
+    return "Mahasiswa";
+}
+
+inline int cariIndex(const Graph &g, const std::string &id) {
     for (int i = 0; i < (int)g.daftar.size(); i++) {
         if (g.daftar[i].id == id) return i;
     }
     return -1;
 }
 
-int tambahOrang (Graph &g, const string &id, const string &nama, Status status) {
+inline int tambahIndividu(Graph &g, const std::string &id,
+                          const std::string &nama, Kategori kategori) {
     if (id.empty() || nama.empty()) return -1;
-    if (cariIndex(g, id) != -1) return -1;  //ID sudah dipakai
+    if (cariIndex(g, id) != -1) return -1;  // ID sudah dipakai
 
-    orang o;
-    o.id = id;
-    o.nama = nama;
-    o.status = status;
-    g.daftar.push_back(o);
-    return (int)g.daftar.size() - 1;    //index orang baru
+    Individu individu;
+    individu.id = id;
+    individu.nama = nama;
+    individu.kategori = kategori;
+    g.daftar.push_back(individu);
+    return (int)g.daftar.size() - 1;
 }
 
-bool sudahTerhubung(const Graph &g, int a, int b) {
-    for (int k : g.daftar[a].kontak) {
-        if (k == b) return true;
+inline bool sudahTerhubung(const Graph &g, int a, int b) {
+    int n = (int)g.daftar.size();
+    if (a < 0 || b < 0 || a >= n || b >= n) return false;
+    for (const HubunganPaparan &h : g.daftar[a].hubungan) {
+        if (h.tetangga == b) return true;
     }
     return false;
 }
 
-bool tambahKontak(Graph &g, int a, int b) {
+// Edge tidak berarah: kedua individu berbagi konteks paparan yang sama.
+// Itu tidak berarti keduanya pasti terinfeksi.
+inline bool tambahHubungan(Graph &g, int a, int b,
+                           const std::string &konteks) {
     int n = (int)g.daftar.size();
-    if (a < 0 || b < 0 || a >= n || b >= n) return false;   //index tidak valid
-    if (a == b) return false;   //diri sendiri
-    if (sudahTerhubung(g, a, b)) return false;  //sudah ada
+    if (a < 0 || b < 0 || a >= n || b >= n) return false;
+    if (a == b) return false;  // tidak ada self-loop
+    if (sudahTerhubung(g, a, b)) return false;
+    if (konteks.empty()) return false;
 
-    g.daftar[a].kontak.push_back(b);
-    g.daftar[b].kontak.push_back(a);
+    HubunganPaparan keB = {b, konteks};
+    HubunganPaparan keA = {a, konteks};
+    g.daftar[a].hubungan.push_back(keB);
+    g.daftar[b].hubungan.push_back(keA);
     return true;
 }
 
-void inputOrangBaru(Graph &g) {
-    string id, nama, pilihStatus;
+inline void inputIndividuBaru(Graph &g) {
+    std::string id, nama, pilihKategori;
 
-    cout << "ID : ";
-    getline(cin, id);
+    std::cout << "ID individu : ";
+    if (!std::getline(std::cin, id)) return;
+    id = trim(id);
     if (id.empty()) {
-        cout << "ID tidak boleh kosong.\n";
+        std::cout << "ID tidak boleh kosong.\n";
         return;
     }
     if (cariIndex(g, id) != -1) {
-        cout << "ID " << id << " sudah terdaftar.\n";
+        std::cout << "ID " << id << " sudah terdaftar.\n";
         return;
     }
-    
-    cout << "Nama   : ";
-    getline(cin, nama);
+
+    std::cout << "Nama        : ";
+    if (!std::getline(std::cin, nama)) return;
+    nama = trim(nama);
     if (nama.empty()) {
-        cout << "Nama tidak boleh kosong.\n";
+        std::cout << "Nama tidak boleh kosong.\n";
         return;
     }
 
-    cout << "Status (1=sehat, 2=suspek, 3=positif): ";
-    getline(cin, pilihStatus);
-    if (pilihStatus != "1" && pilihStatus != "2" && pilihStatus != "3") {
-        cout << "Pilihan tidak valid.\n";
+    std::cout << "Kategori (1=mahasiswa, 2=dosen, 3=tenaga kependidikan): ";
+    if (!std::getline(std::cin, pilihKategori)) return;
+    pilihKategori = trim(pilihKategori);
+    if (pilihKategori != "1" && pilihKategori != "2" && pilihKategori != "3") {
+        std::cout << "Pilihan tidak valid.\n";
         return;
     }
 
-    Status status = (Status)(pilihStatus[0] - '0');
+    Kategori kategori = mahasiswa;
+    if (pilihKategori == "2") kategori = dosen;
+    else if (pilihKategori == "3") kategori = tenagaKependidikan;
 
-    int idx = tambahOrang(g, id, nama, status);
-    if (idx == -1) {
-        cout << "Gagal menambah orang.\n";
+    if (tambahIndividu(g, id, nama, kategori) == -1) {
+        std::cout << "Gagal menambah individu.\n";
         return;
     }
-
-    cout << "Berhasil menambah " << nama << " [" << pilihStatus << "]\n";
+    std::cout << "Berhasil menambah " << nama
+              << " [" << namaKategori(kategori) << "]\n";
 }
 
-void inputKontakBaru(Graph &g) {
+inline void inputHubunganBaru(Graph &g) {
     if (g.daftar.size() < 2) {
-        cout << "Minimal harus ada 2 orang terdaftar.\n";
+        std::cout << "Minimal harus ada 2 individu terdaftar.\n";
         return;
     }
 
-    string idA, idB;
-    cout << "ID orang pertama   : ";
-    getline(cin, idA);
+    std::string idA, idB, konteks;
+
+    std::cout << "ID individu pertama : ";
+    if (!std::getline(std::cin, idA)) return;
+    idA = trim(idA);
     int a = cariIndex(g, idA);
     if (a == -1) {
-        cout << "ID " << idA << " belum terdaftar.\n";
+        std::cout << "ID " << idA << " belum terdaftar.\n";
         return;
     }
 
-    cout << "ID orang kedua : ";
-    getline(cin, idB);
+    std::cout << "ID individu kedua   : ";
+    if (!std::getline(std::cin, idB)) return;
+    idB = trim(idB);
     int b = cariIndex(g, idB);
     if (b == -1) {
-        cout << "ID " << idB << " belum terdaftar.\n";
+        std::cout << "ID " << idB << " belum terdaftar.\n";
         return;
     }
 
     if (a == b) {
-        cout << "tidak bisa kontak dengan diri sendiri";
+        std::cout << "Individu tidak bisa terhubung dengan dirinya sendiri.\n";
         return;
     }
     if (sudahTerhubung(g, a, b)) {
-        cout << g.daftar[a].nama << " dan " << g.daftar[b].nama << " sudah tercatat saling kontak.\n";
+        std::cout << g.daftar[a].nama << " dan " << g.daftar[b].nama
+                  << " sudah tercatat memiliki hubungan paparan.\n";
         return;
     }
 
-    tambahKontak(g, a, b);
-    cout << "Berhasil: " << g.daftar[a].nama << " <-> " << g.daftar[b].nama << "\n";
+    std::cout << "Konteks pertemuan (mis. kuliah bersama di Ruang 2.1): ";
+    if (!std::getline(std::cin, konteks)) return;
+    konteks = trim(konteks);
+    if (konteks.empty()) {
+        std::cout << "Konteks pertemuan tidak boleh kosong.\n";
+        return;
+    }
+
+    if (!tambahHubungan(g, a, b, konteks)) {
+        std::cout << "Gagal menambah hubungan paparan.\n";
+        return;
+    }
+    std::cout << "Berhasil: " << g.daftar[a].nama << " <-> "
+              << g.daftar[b].nama << ", konteks: " << konteks << "\n";
 }
