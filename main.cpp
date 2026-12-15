@@ -343,13 +343,10 @@ void cariJalurTerpendek(const Graph &g) {
 
 void tambahOrangDanKontak(Graph &g) {
     while (true) {
-        cout << "\n=== TAMBAH DATA ORANG & KONTAK ===\n";
+        cout << "\n=== TAMBAH ORANG DAN KONTAK ===\n";
         cout << "1. Tambah orang baru\n";
         cout << "2. Tambah kontak antar dua orang\n";
-        cout << "3. Lacak kontak dengan BFS\n";
-        cout << "4. Tampilkan data dan analisis kontak\n";
-        cout << "5. Cari jalur terpendek antara dua orang\n";
-        cout << "0. Keluar\n";
+        cout << "0. Kembali ke menu utama\n";
         cout << "Pilihan: ";
 
         string pilihan;
@@ -359,12 +356,6 @@ void tambahOrangDanKontak(Graph &g) {
             inputOrangBaru(g);
         } else if (pilihan == "2") {
             inputKontakBaru(g);
-        } else if (pilihan == "3") {
-            menuLacakKontak(g);
-        } else if (pilihan == "4") {
-            tampilGraf(g);
-        } else if (pilihan == "5") {
-            cariJalurTerpendek(g);
         } else if (pilihan == "0") {
             return;
         } else {
@@ -380,10 +371,33 @@ void tambahOrangDanKontak(Graph &g) {
 
 int main() {
     Graph g;
+    string pilihan;
 
-    tambahOrangDanKontak(g);
+    while (true) {
+        cout << "\n=== MENU UTAMA ===\n";
+        cout << "1. Tambah orang dan kontak\n";
+        cout << "2. Tampilkan data dan analisis kontak\n";
+        cout << "3. Lacak kontak dengan BFS\n";
+        cout << "4. Cari jalur terpendek antara dua orang\n";
+        cout << "0. Keluar\n";
+        cout << "Pilihan: ";
+        getline(cin, pilihan);
+
+        if (pilihan == "1") {
+            tambahOrangDanKontak(g);
+        } else if (pilihan == "2") {
+            tampilGraf(g);
+        } else if (pilihan == "3") {
+            menuLacakKontak(g);
+        } else if (pilihan == "4") {
+            cariJalurTerpendek(g);
+        } else if (pilihan == "0") {
+            break;
+        } else {
+            cout << "Pilihan tidak valid.\n";
+        }
+    }
 
     cout << "Jumlah orang: " << g.daftar.size() << endl;
-
     return 0;
 }
