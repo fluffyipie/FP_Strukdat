@@ -5,13 +5,6 @@
 #include <string>
 #include <vector>
 
-// Vertex = individu, edge = hubungan paparan, yaitu kedua individu
-// pernah berada dalam konteks pertemuan yang sama di lingkungan kampus.
-// Atribut edge disederhanakan menjadi satu konteks pertemuan berupa teks
-// bebas (misalnya "kuliah bersama di Ruang 2.1"), tanpa tanggal dan
-// durasi, agar fokus program tetap pada Graph dan BFS.
-// Program tidak menyimpan status kesehatan/diagnosis siapa pun.
-
 enum Kategori { mahasiswa = 1, dosen = 2, tenagaKependidikan = 3 };
 
 // Satu edge pada Adjacency List.
@@ -32,15 +25,7 @@ struct Graph {
 };
 
 // Circular Queue manual berbasis array (vector sebagai array dinamis).
-// Prinsipnya FIFO: yang pertama masuk, pertama keluar.
-// - front menunjuk elemen terdepan, rear menunjuk posisi kosong berikutnya.
-// - Keduanya bergerak melingkar dengan modulo kapasitas, sehingga ruang
-//   yang sudah kosong setelah dequeue dapat dipakai lagi tanpa menggeser
-//   elemen lain.
-// - Queue kosong bila jumlah == 0 dan penuh bila jumlah == kapasitas.
-// Kapasitas sebesar jumlah vertex sudah cukup untuk BFS di program ini,
-// karena setiap vertex ditandai visited sebelum enqueue sehingga tiap
-// vertex hanya masuk Queue paling banyak satu kali.
+
 struct CircularQueue {
     std::vector<int> data;
     int front;

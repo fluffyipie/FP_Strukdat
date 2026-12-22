@@ -7,19 +7,9 @@ using namespace std;
 
 // Sistem Pelacakan Kontak Penyakit Tuberkulosis (TBC) di Lingkungan
 // Kampus Menggunakan Graph dan Algoritma BFS.
-//
-// Program ini adalah simulasi pembelajaran: hasil BFS menunjukkan jarak
-// individu dari kasus indeks dalam jaringan hubungan paparan, bukan
-// tingkat risiko medis, bukan diagnosis, dan bukan pengganti investigasi
-// kontak oleh tenaga kesehatan.
-//
-// Queue diimplementasikan manual sebagai Circular Queue berbasis array
-// (lihat graph.h), berprinsip FIFO, agar konsisten dengan BAB II dan
-// BAB III dokumen.
-
 
 // ==========================================
-// BAGIAN PAKPOH: LACAK KONTAK DENGAN BFS
+// BAGIAN Tiyo: LACAK KONTAK DENGAN BFS
 // ==========================================
 
 void lacakKontakBFS(const Graph &g, int kasusIndeks) {
@@ -136,7 +126,6 @@ void menuLacakKontak(const Graph &g) {
 
     lacakKontakBFS(g, index);
 }
-
 
 // ==========================================
 // BAGIAN RISHTA: DATA DAN ANALISIS KONTAK
@@ -257,7 +246,6 @@ void tampilGraf(const Graph &g) {
     cariKlaster(g);
 }
 
-
 // ==========================================
 // BAGIAN YUDHA: MENCARI JALUR TERPENDEK
 // ==========================================
@@ -332,7 +320,6 @@ void cariJalurTerpendek(const Graph &g) {
     }
     cout << "\nJumlah sisi: " << jalur.size() - 1 << "\n";
 }
-
 
 // ==========================================
 // BAGIAN AWAL: MENU TAMBAH INDIVIDU DAN HUBUNGAN
